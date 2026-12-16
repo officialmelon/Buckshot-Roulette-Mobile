@@ -36,11 +36,23 @@ var waitingForInput = false
 #			ExitGame()
 #			waitingForInput = false
 
-func _unhandled_key_input(event):
-	if (event.is_pressed()):
-		if (waitingForInput): 
-			ExitGame()
-			waitingForInput = false
+# _unhandled_key_input only receives keyboard events, so on phones a tap on
+# the ending screen never reached it and the game could not be left.
+# _input also sees taps, mouse clicks and controller buttons, before the
+# ending UI can consume them.
+func _input(event):
+	if (!waitingForInput): return
+	if (!IsAnyPress(event)): return
+	waitingForInput = false
+	get_viewport().set_input_as_handled()
+	ExitGame()
+
+func IsAnyPress(event) -> bool:
+	if (event is InputEventKey): return event.pressed && !event.echo
+	if (event is InputEventScreenTouch): return event.pressed
+	if (event is InputEventMouseButton): return event.pressed
+	if (event is InputEventJoypadButton): return event.pressed
+	return false
 
 func BeginEnding():
 	exitm.exitAllowed = false
