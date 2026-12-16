@@ -40,7 +40,7 @@ jobs:
           cd tools/godot
           curl -L -o godot.zip "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_macos.universal.zip"
           unzip -q godot.zip
-          mv Godot.app/Contents/MacOS/Godot Godot
+          ln -s "$PWD/Godot.app/Contents/MacOS/Godot" Godot  # keep it inside the signed bundle: arm64 macOS kills a binary moved out of it
           chmod +x Godot
           cd -
           TEMPLATES_DIR="$HOME/Library/Application Support/Godot/export_templates/${GODOT_VERSION}.stable"
